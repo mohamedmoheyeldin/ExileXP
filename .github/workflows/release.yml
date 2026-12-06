@@ -15,14 +15,16 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Electron's installer and Vitest need Node 22.12+; 24 is the current LTS.
       - name: Setup Node 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
+        # No dependency cache here: this job can write releases, and a
+        # poisoned cache from another branch must not reach the published exe.
         with:
           node-version: 24
-          cache: npm
+          package-manager-cache: false
 
       - name: Install dependencies
         run: npm ci
