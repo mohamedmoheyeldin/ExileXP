@@ -1,18 +1,10 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { BrowserWindow } from "electron";
+import { classifyForeground, parseForegroundLine } from "./focusMatch.js";
 
-// Process names (case-insensitive substring match) that count as the "game"
-// for visibility purposes. Add to this list if PoE2 ships under a different
-// binary name in future patches.
-const POE_NAMES = ["pathofexile2", "pathofexilesteam", "pathofexile"];
-
-// We also keep the overlay visible whenever its own window is foreground
-// (so the user can interact with Settings without it vanishing).
-const SELF_NAMES = ["exilexp", "electron"];
-
-// Inline PowerShell that prints the foreground window's process name once
-// per tick on stdout. Lives as a long-running child so we don't pay the
-// PowerShell-startup cost on every poll.
+// Inline PowerShell that prints the foreground window's process ID and name
+// ("<pid> <name>") once per tick on stdout. Lives as a long-running child
+// so we don't pay the PowerShell-startup cost on every poll.
 const PS_SCRIPT = `
 $ErrorActionPreference = 'SilentlyContinue'
 Add-Type -TypeDefinition @"
@@ -29,9 +21,9 @@ while ($true) {
     [WT]::GetWindowThreadProcessId($h, [ref]$procId) | Out-Null
     try {
         $p = Get-Process -Id $procId -ErrorAction Stop
-        Write-Output $p.ProcessName
+        Write-Output "$procId $($p.ProcessName)"
     } catch {
-        Write-Output "_"
+        Write-Output "$procId _"
     }
     [Console]::Out.Flush()
     Start-Sleep -Milliseconds 750
@@ -41,6 +33,9 @@ while ($true) {
 export function createFocusWatcher(
 	getWindow: () => BrowserWindow | null,
 	isUserHidden: () => boolean = () => false,
+	// ExileXP's own process IDs. The overlay stays visible while one of its
+	// own windows (Settings, DevTools) is in the foreground.
+	getSelfPids: () => ReadonlySet<number> = () => new Set([process.pid]),
 ) {
 	let child: ChildProcess | null = null;
 	let enabled = false;
@@ -52,7 +47,7 @@ export function createFocusWatcher(
 	// tooltip popup) cause a visible blink.
 	let consecutiveHideTicks = 0;
 
-	function handleProcessName(raw: string) {
+	function handleForegroundLine(raw: string) {
 		const win = getWindow();
 		if (!win || !enabled) return;
 		// Respect a manual Ctrl+Shift+H hide — never re-show until the user
@@ -62,12 +57,10 @@ export function createFocusWatcher(
 			consecutiveHideTicks = 0;
 			return;
 		}
-		const name = raw.trim().toLowerCase();
-		if (!name) return;
+		const fg = parseForegroundLine(raw);
+		if (!fg) return;
 
-		const isPoE = POE_NAMES.some((n) => name.includes(n));
-		const isSelf = SELF_NAMES.some((n) => name.includes(n));
-		const shouldShow = isPoE || isSelf;
+		const shouldShow = classifyForeground(fg, getSelfPids()) !== "other";
 
 		if (shouldShow) {
 			consecutiveHideTicks = 0;
@@ -96,7 +89,7 @@ export function createFocusWatcher(
 			lineBuffer += chunk.toString("utf8");
 			const lines = lineBuffer.split(/\r?\n/);
 			lineBuffer = lines.pop() ?? "";
-			for (const line of lines) handleProcessName(line);
+			for (const line of lines) handleForegroundLine(line);
 		});
 		child.on("exit", () => {
 			child = null;

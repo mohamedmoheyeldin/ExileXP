@@ -274,7 +274,12 @@ app.whenReady().then(() => {
 	// We pass an `isHidden` predicate so the watcher refuses to re-show the
 	// window when the user manually hid it OR when the player is at PoE2's
 	// character select / between-scene transition.
-	const focusWatcher = createFocusWatcher(() => win, () => userHidden || sceneHidden);
+	const focusWatcher = createFocusWatcher(
+		() => win,
+		() => userHidden || sceneHidden,
+		// Main process (owns the BrowserWindows) plus every helper process.
+		() => new Set([process.pid, ...app.getAppMetrics().map((m) => m.pid)]),
+	);
 
 	// Client.txt tail — instantiate after window is created. Hook scene
 	// transitions so character select / loading screens hide the overlay

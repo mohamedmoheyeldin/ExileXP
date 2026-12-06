@@ -17,6 +17,9 @@ Preparing for Path of Exile 2 1.0 (December 11, 2026).
 ### Changed
 - Act tabs size to their labels so all seven fit in the overlay.
 
+### Fixed
+- With "Only show overlay when Path of Exile 2 is focused" on, the overlay no longer stays visible when another app whose process is named "electron" is in front. ExileXP now recognises its own windows by process ID.
+
 ## [0.1.0] — 2026-05-27
 
 Initial public release.

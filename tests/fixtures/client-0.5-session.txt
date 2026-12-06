@@ -1,0 +1,19 @@
+2026/12/01 16:52:35 31932859 44e52699 [INFO Client 26256] ***** LOG FILE OPENING *****
+2026/12/01 16:52:35 31932859 a1e2d5d9 [INFO Client 26256] [HTTP2] User agent: PoE poe2_production/tags/0.5.5h Windows x64
+2026/12/01 16:52:35 31933250 b394acb8 [INFO Client 26256] [ENGINE] Build Revision: 329201
+2026/12/01 16:52:46 31943750 e0a4d93a [INFO Client 26256] [WINDOW] Gained focus
+2026/12/01 16:53:10 31967001 0c1d2e3f [INFO Client 26256] [SCENE] Set Source [(null)]
+2026/12/01 16:53:20 31977002 1d2e3f40 [DEBUG Client 26256] Connecting to instance server at 203.0.113.7:6112
+2026/12/01 16:53:21 31978003 2e3f4051 [DEBUG Client 26256] Generating level 1 area "G1_1" with seed 4130027614
+2026/12/01 16:53:23 31980004 3f405162 [INFO Client 26256] [SCENE] Set Source [Riverbank]
+2026/12/01 16:53:24 31981005 40516273 [INFO Client 26256] : You have entered Riverbank.
+
+2026/12/01 16:58:02 32259006 51627384 [DEBUG Client 26256] Connecting to instance server at 203.0.113.9:6112
+2026/12/01 16:58:03 32260007 62738495 [DEBUG Client 26256] Generating level 15 area "G1_town" with seed 1
+2026/12/01 16:58:05 32262008 738495a6 [INFO Client 26256] [SCENE] Set Source [Clearfell Encampment]
+2026/12/01 16:58:20 32277009 8495a6b7 [INFO Client 26256] Renly: Welcome to the encampment.
+2026/12/01 16:59:40 32357010 95a6b7c8 [INFO Client 26256] [WINDOW] Lost focus
+2026/12/01 17:01:12 32449011 a6b7c8d9 [DEBUG Client 26256] Generating level 65 area "HideoutVampireManor" with seed 1
+2026/12/01 17:01:14 32451012 b7c8d9ea [INFO Client 26256] [SCENE] Set Source [Bloodreaver Manor Hideout]
+2026/12/01 17:05:00 32677013 c8d9eafb [INFO Client 26256] [SCENE] Set Source [(unknown)]
+2026/12/01 17:05:02 32679014 d9eafb0c [INFO Client 26256] Closing game gracefully

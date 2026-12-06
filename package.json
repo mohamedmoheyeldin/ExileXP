@@ -23,6 +23,7 @@
     "build": "tsc -b && vite build && npm run build:electron",
     "preview": "vite preview",
     "lint": "eslint .",
+    "test": "vitest run",
     "typecheck": "tsc -b && tsc -p electron/tsconfig.json --noEmit",
     "dist": "npm run build && electron-builder --win portable --publish=never",
     "dist:dir": "npm run build && electron-builder --win portable --dir"
@@ -54,6 +55,7 @@
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
     "vite": "^8.0.12",
+    "vitest": "^5.1.2",
     "wait-on": "^9.0.10"
   },
   "build": {
