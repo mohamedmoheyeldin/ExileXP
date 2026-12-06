@@ -4,7 +4,7 @@ import type { ActId, ProfileId } from "./types/guide";
 import { getMergedGuide } from "./lib/profile";
 import { isPatchMismatch } from "./lib/patch";
 import { profileMap, profiles } from "./data/profiles";
-import { buildIndex } from "./lib/zoneLookup";
+import { buildIndex, normalizeZoneName, pickZoneHit } from "./lib/zoneLookup";
 import OverlayHeader from "./components/OverlayHeader";
 import SettingsPanel from "./components/SettingsPanel";
 import ActTabs from "./components/ActTabs";
@@ -418,31 +418,15 @@ function App() {
 	// done. That way the second-visit zone gets picked up automatically
 	// once the first-visit zone is complete.
 	const switchToZoneByName = (name: string) => {
-		const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-		const candidates = zoneIndex.get(normalize(name));
+		const candidates = zoneIndex.get(normalizeZoneName(name));
 		if (!candidates || candidates.length === 0) return false;
 
 		const current = currentZoneRef.current;
-		let hit = candidates[0];
-		if (candidates.length > 1) {
-			const currentGuide = guideRef.current;
-			const currentCompleted = completedRef.current;
-			const zoneIsDone = (actId: ActId, idx: number) => {
-				const act = currentGuide.find((a) => a.id === actId);
-				const z = act?.zones[idx];
-				if (!z || z.tasks.length === 0) return false;
-				return z.tasks.every((t) => currentCompleted[t.id]);
-			};
-
-			const sameAct = candidates.filter((c) => c.actId === current.actId);
-			const pool = sameAct.length > 0 ? sameAct : candidates;
-			// Prefer same-act candidates at or after the current zone index.
-			const ahead = pool.filter((c) => c.zoneIndex >= current.zoneIndex);
-			const search = ahead.length > 0 ? ahead : pool;
-			// Among those, take the first one not yet fully complete; if
-			// all are done, fall back to the closest one ahead.
-			hit = search.find((c) => !zoneIsDone(c.actId, c.zoneIndex)) ?? search[0];
-		}
+		const hit = pickZoneHit(candidates, current, ({ actId, zoneIndex: idx }) => {
+			const z = guideRef.current.find((a) => a.id === actId)?.zones[idx];
+			if (!z || z.tasks.length === 0) return false;
+			return z.tasks.every((t) => completedRef.current[t.id]);
+		});
 
 		const isActualChange = current.actId !== hit.actId || current.zoneIndex !== hit.zoneIndex;
 		if (isActualChange && autocompleteOnLeaveRef.current === "on") {
