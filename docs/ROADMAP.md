@@ -129,9 +129,11 @@ These are problems found by reading the code. None block launch, but most make e
 
 ### Quality and tooling
 
-- [ ] Add Vitest with tests for the log parser (using sample Client.txt files), zone lookup and profile merging. Vitest and log parser tests done (done 2026-12-06, 16cb180); zone lookup and profile merging still to do.
+- [x] Add Vitest with tests for the log parser (using sample Client.txt files), zone lookup and profile merging. (done 2026-12-06, 16cb180 + f6a7fba)
 - [ ] `.gitignore` ignores all of `.claude/`, so `.claude/commands/collect-1.0-data.md` (data collection job) can't be committed. Narrow it to `.claude/settings.local.json` when that command is added.
-- [ ] Add a CI workflow that runs lint, typecheck and tests on every push and pull request (today only the release workflow exists).
+- [x] Add a CI workflow that runs lint, typecheck and tests on every push and pull request (today only the release workflow exists). (done 2026-12-06, f6a7fba + 1c2b5c2)
+- [ ] Release workflow was moved to Node 24, checkout/setup-node v7, no dependency cache, and now runs the checks before building (f6a7fba, 1c2b5c2). It only runs on a tag, so it's untested: confirm on the v0.2.0 release.
+- [ ] `softprops/action-gh-release` is on v2; v3 is out. Read its breaking changes and upgrade with the v0.2.0 release.
 - [ ] Upgrade Electron, Vite and other dependencies, and turn on the renderer sandbox (context isolation is already on).
 - [x] Fix the two existing ESLint errors (`App.tsx` setState in effect, `OverlayHeader.tsx` unused assignment) and add `npm run lint` / `npm run typecheck`. (done 2026-12-06, 6419866)
 - [ ] `npm install` on this PC left Electron's binary unextracted (`node_modules/electron/dist` had one file; its install script exits 0 silently). Worked around by extracting the cached zip from `%LOCALAPPDATA%\electron\Cache` with Windows `tar`. Document it in the README or find the cause.
@@ -274,3 +276,4 @@ The focus lines also feed Phase 2: if they turn out to be reliable, the app can 
 - 2026-12-06 — Set up git in `C:\Projects\ExileXP` (init, origin + upstream remotes, reset to origin/main at ddb8255; local copy only differed by a missing `.github/` and image metadata). Added `docs/ROADMAP.md` and `CLAUDE.md`. Next: Phase 1 "Before launch" items, starting with `npm install` / `npm run dev`.
 - 2026-12-06 — Phase 1 "Before launch" done: npm install + dev run (tail found the Steam Client.txt, game 0.5.5h); Act V/VI added (empty) with tabs that fit 460 px; patch field + mismatch banner from the Client.txt version line; log-debug mode; existing lint errors fixed and lint/typecheck scripts added. Next: Phase 2 focus-watcher PID fix and Vitest tests for the log parser (per "Order of work"), then launch-week items on Dec 11.
 - 2026-12-06 — Phase 2: focus watcher now matches ExileXP by process ID (checked live: the overlay's own window reports as "electron" with an ExileXP PID). Log parsing moved to electron/logParser.ts; Vitest added with 33 tests over a synthetic 0.5 log. Next: zone lookup and profile merge tests, CI workflow, then launch-week items on Dec 11.
+- 2026-12-06 — Phase 2: zone lookup and profile merge tests (57 tests total; same-name zone choice moved from App.tsx to zoneLookup.pickZoneHit; data checks for unique zone/task IDs and valid override zone IDs). CI workflow added and green on GitHub (Windows, Node 24). Release workflow updated but untested until the next tag. Next: launch-week items on Dec 11.
