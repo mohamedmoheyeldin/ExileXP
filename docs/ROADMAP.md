@@ -86,11 +86,12 @@ Goal: on December 11 the overlay follows you from Act 1 to the end of Act 6 with
 
 ### Before launch (Dec 6–10)
 
-- [ ] Run `npm install` and `npm run dev` on your PC and confirm the overlay opens and reads Client.txt.
-- [ ] Add `act5` and `act6` to the `ActId` type in `src/types/guide.ts`, and empty `act5.ts` / `act6.ts` files registered in `src/data/acts/index.ts`.
-- [ ] Make the Act tabs, progress strip and Gems panel handle more than four acts (`ActTabs.tsx`, `ProgressStrip.tsx`, `GemsPanel.tsx`).
-- [ ] Add a "Patch" field to each profile and show a warning banner when the guide's patch doesn't match the game's.
-- [ ] Add a log-debug mode that writes every unmatched Client.txt line to a file, so new 1.0 zones and log changes are easy to collect.
+- [x] Run `npm install` and `npm run dev` on your PC and confirm the overlay opens and reads Client.txt. (done 2026-12-06, e4132bf)
+- [x] Add `act5` and `act6` to the `ActId` type in `src/types/guide.ts`, and empty `act5.ts` / `act6.ts` files registered in `src/data/acts/index.ts`. (done 2026-12-06, 6419866)
+- [x] Make the Act tabs, progress strip and Gems panel handle more than four acts (`ActTabs.tsx`, `ProgressStrip.tsx`, `GemsPanel.tsx`). (done 2026-12-06, 6419866)
+- [x] Add a "Patch" field to each profile and show a warning banner when the guide's patch doesn't match the game's. (done 2026-12-06, 6419866)
+- [x] Add a log-debug mode that writes every unmatched Client.txt line to a file, so new 1.0 zones and log changes are easy to collect. (done 2026-12-06, 6419866)
+- [ ] Check on launch day that the 1.0 Client.txt still has the `User agent: PoE poe2_production/tags/<version>` line the patch warning relies on, and that a 1.0 game shows the banner on the 0.5 profiles.
 
 ### Launch week (Dec 11–18)
 
@@ -131,6 +132,9 @@ These are problems found by reading the code. None block launch, but most make e
 - [ ] Add Vitest with tests for the log parser (using sample Client.txt files), zone lookup and profile merging.
 - [ ] Add a CI workflow that runs lint, typecheck and tests on every push and pull request (today only the release workflow exists).
 - [ ] Upgrade Electron, Vite and other dependencies, and turn on the renderer sandbox (context isolation is already on).
+- [x] Fix the two existing ESLint errors (`App.tsx` setState in effect, `OverlayHeader.tsx` unused assignment) and add `npm run lint` / `npm run typecheck`. (done 2026-12-06, 6419866)
+- [ ] `npm install` on this PC left Electron's binary unextracted (`node_modules/electron/dist` had one file; its install script exits 0 silently). Worked around by extracting the cached zip from `%LOCALAPPDATA%\electron\Cache` with Windows `tar`. Document it in the README or find the cause.
+- [ ] The log tail sends its startup catch-up (current zone, scene cleared) right after the window is created, possibly before the renderer is listening. Game version is fetched on demand to avoid this; check whether the zone catch-up is ever lost and fix it the same way.
 
 ## Phase 3 — Upgrades to existing features
 
@@ -244,6 +248,7 @@ These facts come from the real Client.txt on this PC (patch 0.5, sessions on Dec
 | NPC speech | `Doryani: <text>` | Quest-step detection |
 | Game opened / closed | `***** LOG FILE OPENING *****`, `Closing game gracefully` | Session start and end |
 | Focus | `[WINDOW] Gained focus`, `[WINDOW] Lost focus` | Could replace the PowerShell focus watcher |
+| Game version | `[HTTP2] User agent: PoE poe2_production/tags/0.5.5h Windows x64` | Once per game start; drives the patch warning |
 
 Not seen in this sample, so verify after launch: `You have entered X.` (the app's fallback pattern), level-up lines, death lines and character names. The sample only covers hideout and Atlas visits.
 
@@ -266,3 +271,4 @@ The focus lines also feed Phase 2: if they turn out to be reliable, the app can 
 ## Roadmap log
 
 - 2026-12-06 — Set up git in `C:\Projects\ExileXP` (init, origin + upstream remotes, reset to origin/main at ddb8255; local copy only differed by a missing `.github/` and image metadata). Added `docs/ROADMAP.md` and `CLAUDE.md`. Next: Phase 1 "Before launch" items, starting with `npm install` / `npm run dev`.
+- 2026-12-06 — Phase 1 "Before launch" done: npm install + dev run (tail found the Steam Client.txt, game 0.5.5h); Act V/VI added (empty) with tabs that fit 460 px; patch field + mismatch banner from the Client.txt version line; log-debug mode; existing lint errors fixed and lint/typecheck scripts added. Next: Phase 2 focus-watcher PID fix and Vitest tests for the log parser (per "Order of work"), then launch-week items on Dec 11.
