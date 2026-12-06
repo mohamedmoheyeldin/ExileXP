@@ -1,20 +1,14 @@
 import { useState } from "react";
 import type { ActId, ActGems, GemSection, ProfileId } from "../types/guide";
 import { profileMap } from "../data/profiles";
+import { guide } from "../data/acts";
 import { renderMarkup } from "../lib/markup";
 import GemCard from "./GemCard";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 function actLabel(actId: ActId): string {
-	switch (actId) {
-		case "act1": return "Act 1";
-		case "act2": return "Act 2";
-		case "act3": return "Act 3";
-		case "act4": return "Act 4";
-		case "interludes": return "Interludes";
-		default: return actId;
-	}
+	return guide.find((a) => a.id === actId)?.label ?? actId;
 }
 
 function sectionDefaultTitle(kind: GemSection["kind"]): string {

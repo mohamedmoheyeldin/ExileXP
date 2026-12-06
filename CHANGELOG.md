@@ -4,6 +4,19 @@ All notable changes to ExileXP are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Preparing for Path of Exile 2 1.0 (December 11, 2026).
+
+### Added
+- **Act V and Act VI tabs.** They are empty until the 1.0 routes are written after launch, and are dimmed while they have no zones.
+- **Patch warning.** The overlay reads the game version from Client.txt and shows a banner when the guide was written for a different patch (for example a 0.5 guide on a 1.0 game). It can be dismissed per game version.
+- **Game version in Settings**, under the Path of Exile 2 folder.
+- **Log debug mode** (Settings, off by default): saves every Client.txt line the overlay doesn't recognise to `%APPDATA%\ExileXP\log-debug\unmatched-<date>.log`, with server addresses removed. An "Open folder" button opens the folder.
+
+### Changed
+- Act tabs size to their labels so all seven fit in the overlay.
+
 ## [0.1.0] — 2026-05-27
 
 Initial public release.

@@ -33,6 +33,16 @@ contextBridge.exposeInMainWorld("overlay", {
 			ipcRenderer.removeListener("overlay:zone-internal", handler);
 		};
 	},
+	getGameVersion: () => ipcRenderer.invoke("overlay:get-game-version"),
+	onGameVersion: (cb: (version: string | null) => void) => {
+		const handler = (_event: unknown, version: string | null) => cb(version);
+		ipcRenderer.on("overlay:game-version", handler);
+		return () => {
+			ipcRenderer.removeListener("overlay:game-version", handler);
+		};
+	},
+	setLogDebug: (enabled: boolean) => ipcRenderer.send("overlay:set-log-debug", enabled),
+	openLogDebugFolder: () => ipcRenderer.invoke("overlay:open-log-debug-folder"),
 	onSceneCleared: (cb: (kind: string) => void) => {
 		const handler = (_event: unknown, kind: string) => cb(kind);
 		ipcRenderer.on("overlay:scene-cleared", handler);

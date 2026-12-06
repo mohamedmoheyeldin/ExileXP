@@ -22,6 +22,8 @@
     "build:electron": "tsc -p electron/tsconfig.json",
     "build": "tsc -b && vite build && npm run build:electron",
     "preview": "vite preview",
+    "lint": "eslint .",
+    "typecheck": "tsc -b && tsc -p electron/tsconfig.json --noEmit",
     "dist": "npm run build && electron-builder --win portable --publish=never",
     "dist:dir": "npm run build && electron-builder --win portable --dir"
   },

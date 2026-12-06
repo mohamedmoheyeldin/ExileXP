@@ -19,6 +19,11 @@ declare global {
 			onZoneEntered: (cb: (name: string) => void) => () => void;
 			onZoneInternal: (cb: (raw: string) => void) => () => void;
 			onSceneCleared: (cb: (kind: string) => void) => () => void;
+			getGameVersion: () => Promise<string | null>;
+			onGameVersion: (cb: (version: string | null) => void) => () => void;
+			setLogDebug: (enabled: boolean) => void;
+			// Resolves to the folder path, or null if it couldn't be opened.
+			openLogDebugFolder: () => Promise<string | null>;
 		};
 	}
 }

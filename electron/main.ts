@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createClientLogTail } from "./clientLogTail.js";
 import { createFocusWatcher } from "./focusWatcher.js";
+import { createLogDebugWriter } from "./logDebug.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -278,7 +279,20 @@ app.whenReady().then(() => {
 	// Client.txt tail — instantiate after window is created. Hook scene
 	// transitions so character select / loading screens hide the overlay
 	// immediately (without waiting for the next 750 ms focus-watcher tick).
+	// Log-debug mode (Settings): unmatched Client.txt lines go to a file.
+	const logDebug = createLogDebugWriter(path.join(app.getPath("userData"), "log-debug"));
+
+	// Game version from Client.txt ("0.5.5h"), compared by the renderer with
+	// each profile's patch. Kept here so a renderer that loads after the tail
+	// started can still ask for it.
+	let gameVersion: string | null = null;
+
 	const logTail = createClientLogTail(getEffectiveClientLogPath, win!, {
+		onUnmatchedLine: (line) => logDebug.write(line),
+		onGameVersion: (version) => {
+			gameVersion = version;
+			win?.webContents.send("overlay:game-version", version);
+		},
 		onSceneCleared: ({ immediate }) => {
 			// Catch-up scan at startup passes immediate=true (player is
 			// already at character-select); hide right away so the overlay
@@ -380,12 +394,25 @@ app.whenReady().then(() => {
 		return defaultClientLogPath;
 	});
 
+	ipcMain.handle("overlay:get-game-version", () => gameVersion);
+
+	ipcMain.on("overlay:set-log-debug", (_event, enabled: boolean) => {
+		logDebug.setEnabled(Boolean(enabled));
+	});
+
+	ipcMain.handle("overlay:open-log-debug-folder", async () => {
+		fs.mkdirSync(logDebug.dir, { recursive: true });
+		const err = await shell.openPath(logDebug.dir);
+		return err === "" ? logDebug.dir : null;
+	});
+
 	ipcMain.on("overlay:set-focus-tracking", (_event, enabled: boolean) => {
 		focusWatcher.setEnabled(Boolean(enabled));
 	});
 
 	ipcMain.on("overlay:close-app", () => {
 		focusWatcher.dispose();
+		logDebug.dispose();
 		app.quit();
 	});
 

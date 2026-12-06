@@ -19,6 +19,8 @@ type Props = {
 	defaultClientLogPath: string;
 	lastDetectedZone: { name: string; at: number; unmapped?: boolean } | null;
 	focusTracking: "on" | "off";
+	logDebug: "on" | "off";
+	gameVersion: string | null;
 	learnedMap: Record<string, string>;
 	characters: Record<string, CharacterRecord>;
 	activeCharacter: string;
@@ -29,6 +31,7 @@ type Props = {
 	onAutocompleteOnLeaveChange: (v: "on" | "off") => void;
 	onClientLogPathChange: (p: string) => void;
 	onFocusTrackingChange: (v: "on" | "off") => void;
+	onLogDebugChange: (v: "on" | "off") => void;
 	onDeleteLearned: (raw: string) => void;
 	onClearAllLearned: () => void;
 	onResetProfile: () => void;
@@ -43,6 +46,8 @@ export default function SettingsPanel({
 	defaultClientLogPath,
 	lastDetectedZone,
 	focusTracking,
+	logDebug,
+	gameVersion,
 	learnedMap,
 	characters,
 	activeCharacter,
@@ -53,6 +58,7 @@ export default function SettingsPanel({
 	onAutocompleteOnLeaveChange,
 	onClientLogPathChange,
 	onFocusTrackingChange,
+	onLogDebugChange,
 	onDeleteLearned,
 	onClearAllLearned,
 	onResetProfile,
@@ -62,6 +68,11 @@ export default function SettingsPanel({
 	const [importText, setImportText] = useState("");
 	const [newCharName, setNewCharName] = useState("");
 	const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+	async function handleOpenLogDebugFolder() {
+		const dir = await window.overlay?.openLogDebugFolder();
+		if (!dir) showToast("Couldn't open the log-debug folder");
+	}
 
 	function handleAddCharacter() {
 		const name = newCharName.trim();
@@ -371,6 +382,30 @@ export default function SettingsPanel({
 				) : (
 					<span className="settingsMuted">Not detected — click Browse and pick your Path of Exile 2 install folder.</span>
 				)}
+				<span className="settingsMuted">
+					Game version: {gameVersion ?? "not found in Client.txt yet (start the game once)"}
+				</span>
+			</div>
+
+			{/* Log debug */}
+			<div className="settingsRow settingsRow--column">
+				<label className="settingsCheckLabel">
+					<input
+						type="checkbox"
+						className="settingsCheckbox"
+						checked={logDebug === "on"}
+						onChange={(e) => onLogDebugChange(e.target.checked ? "on" : "off")}
+					/>
+					<span className="settingsLabel">Log debug: save Client.txt lines the overlay doesn't recognise</span>
+				</label>
+				<div className="settingsPathRow">
+					<span className="settingsMuted">
+						For collecting new 1.0 zones. Server addresses are removed before saving.
+					</span>
+					<button className="settingsLinkBtn" onClick={handleOpenLogDebugFolder} title="Open the folder with the saved lines">
+						Open folder
+					</button>
+				</div>
 			</div>
 
 			{/* Export */}

@@ -13,6 +13,33 @@ const GEN_RE  = /Generating level \d+ area "([^"]+)"/;
 // those rather than trying to switch the zone.
 const SCENE_RE = /\[SCENE\] Set Source \[(.+?)\]/;
 const SCENE_BLANK = new Set(["(null)", "(unknown)"]);
+// Written once per game start, e.g.
+// `[HTTP2] User agent: PoE poe2_production/tags/0.5.5h Windows x64`.
+// The tag is the game version; the renderer compares it with each
+// profile's patch.
+const VERSION_RE = /User agent: PoE \S*?\/tags\/v?(\d+\.\d+[\w.]*)/;
+// How far back from the end of Client.txt to look for the version line at
+// startup. The line is near the top of each game session.
+const VERSION_SCAN_BYTES = 16 * 1024 * 1024;
+
+// Finds the most recent game version in the last VERSION_SCAN_BYTES of the log.
+function findLastGameVersion(p: string, size: number): string | null {
+	const scanSize = Math.min(size, VERSION_SCAN_BYTES);
+	if (scanSize <= 0) return null;
+	const fd = fs.openSync(p, "r");
+	try {
+		const buf = Buffer.alloc(scanSize);
+		fs.readSync(fd, buf, 0, scanSize, size - scanSize);
+		const lines = buf.toString("utf8").split(/\r?\n/);
+		for (let i = lines.length - 1; i >= 0; i--) {
+			const m = lines[i].match(VERSION_RE);
+			if (m) return m[1];
+		}
+		return null;
+	} finally {
+		fs.closeSync(fd);
+	}
+}
 
 // PoE2 internal area IDs → display names.
 // Sourced from poe2db.tw (campaign WorldAreas pages) — every entry below
@@ -106,6 +133,10 @@ const INTERNAL_TO_DISPLAY: Record<string, string> = {
 type TailHooks = {
 	onSceneCleared?: (opts: { immediate: boolean }) => void;
 	onZoneEntered?: () => void;
+	// Live lines none of the patterns above matched (log-debug mode).
+	onUnmatchedLine?: (line: string) => void;
+	// Game version from the most recent game start, or null if not found.
+	onGameVersion?: (version: string | null) => void;
 };
 
 export function createClientLogTail(
@@ -124,12 +155,27 @@ export function createClientLogTail(
 		const p = getPath();
 		if (!p || !fs.existsSync(p)) {
 			console.log("[clientLogTail] no path or file does not exist:", p);
+			hooks.onGameVersion?.(null);
 			return;
 		}
 		const stat = fs.statSync(p);
 		console.log("[clientLogTail] watching", p, "size=" + stat.size);
 
+		try {
+			const version = findLastGameVersion(p, stat.size);
+			console.log("[clientLogTail] game version =", version);
+			hooks.onGameVersion?.(version);
+		} catch (e) {
+			console.warn("[clientLogTail] version scan failed:", e);
+		}
+
 		function emit(line: string) {
+			const vm = line.match(VERSION_RE);
+			if (vm) {
+				console.log("[clientLogTail] game version =", vm[1]);
+				hooks.onGameVersion?.(vm[1]);
+				return;
+			}
 			// SCENE — primary live signal. Fires on every zone transition and
 			// also when the player is in a between-scenes state.
 			const sm = line.match(SCENE_RE);
@@ -168,7 +214,9 @@ export function createClientLogTail(
 					console.log("[clientLogTail] zone entered (unmapped internal) =", raw);
 					win.webContents.send("overlay:zone-internal", raw);
 				}
+				return;
 			}
+			if (line.trim()) hooks.onUnmatchedLine?.(line);
 		}
 
 		// Catch-up: scan the last ~64 KB of the log for the most recent state

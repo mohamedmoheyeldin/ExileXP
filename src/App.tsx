@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
 import type { ActId, ProfileId } from "./types/guide";
 import { getMergedGuide } from "./lib/profile";
+import { isPatchMismatch } from "./lib/patch";
+import { profileMap, profiles } from "./data/profiles";
 import { buildIndex } from "./lib/zoneLookup";
 import OverlayHeader from "./components/OverlayHeader";
 import SettingsPanel from "./components/SettingsPanel";
@@ -108,17 +110,30 @@ function App() {
 		loadProgress(profile, activeCharacter)
 	);
 
+	// ── Initial position ─────────────────────────────────────────────────
+	// With no saved zone-by-act (first session, new character, after a reset)
+	// start at the first uncompleted zone instead of the saved act. Computed
+	// once in the state initialisers below; later profile/character changes
+	// are handled inside their handlers.
+	const [initialPosition] = useState(() => {
+		const savedZones = loadZoneByAct(profile, activeCharacter);
+		if (Object.keys(savedZones).length > 0) return { zones: savedZones, target: null };
+		return { zones: savedZones, target: findFirstUncompleted(guide, completed) };
+	});
+
 	// ── Active act ───────────────────────────────────────────────────────
 	const [activeActId, setActiveActId] = useState<ActId>(() => {
+		if (initialPosition.target) return initialPosition.target.actId;
 		const saved = localStorage.getItem("poe2-overlay-active-act");
 		const valid = guide.find((a) => a.id === saved);
 		return valid ? valid.id : guide[0].id;
 	});
 
 	// ── Active zone by act (per-character) ───────────────────────────────
-	const [activeZoneByAct, setActiveZoneByAct] = useState<Record<string, number>>(() =>
-		loadZoneByAct(profile, activeCharacter)
-	);
+	const [activeZoneByAct, setActiveZoneByAct] = useState<Record<string, number>>(() => {
+		const { target, zones } = initialPosition;
+		return target ? { [target.actId]: target.zoneIndex } : zones;
+	});
 
 	// ── Autodetect ───────────────────────────────────────────────────────
 	const [focusTracking, setFocusTracking] = useState<"on" | "off">(() => {
@@ -135,6 +150,19 @@ function App() {
 		const saved = localStorage.getItem("poe2-overlay-autocomplete-on-leave");
 		return saved === "off" ? "off" : "on"; // default on
 	});
+
+	// ── Log-debug mode (unmatched Client.txt lines → file) ───────────────
+	const [logDebug, setLogDebug] = useState<"on" | "off">(() =>
+		localStorage.getItem("poe2-overlay-log-debug") === "on" ? "on" : "off"
+	);
+
+	// ── Game version (from Client.txt) and patch warning ──────────────────
+	const [gameVersion, setGameVersion] = useState<string | null>(null);
+	// "<profile>@<game version>" the user dismissed the warning for; it comes
+	// back for a different profile or the next game version.
+	const [patchWarningDismissed, setPatchWarningDismissed] = useState<string>(
+		() => localStorage.getItem("poe2-overlay-patch-warning-dismissed") ?? ""
+	);
 
 	// ── Client log path ───────────────────────────────────────────────────
 	const [clientLogPath, setClientLogPath] = useState<string>(() => {
@@ -323,23 +351,6 @@ function App() {
 			return next;
 		});
 	};
-
-	// One-shot initial-position default: if the user's first session has no
-	// saved zone-by-act, jump to the first uncompleted zone. Runs ONCE per
-	// mount (ref-gated) so React Compiler doesn't flag it as a reactive
-	// setState-in-effect anti-pattern; subsequent profile/character changes
-	// are handled inside their respective handlers.
-	const didInitialPositionRef = useRef(false);
-	useEffect(() => {
-		if (didInitialPositionRef.current) return;
-		didInitialPositionRef.current = true;
-		if (Object.keys(activeZoneByAct).length > 0) return;
-		const target = findFirstUncompleted(guide, completed);
-		if (!target) return;
-		setActiveActId(target.actId);
-		setActiveZoneByAct({ [target.actId]: target.zoneIndex });
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, []);
 
 
 	// ── Autodetect zone subscription ──────────────────────────────────────
@@ -594,7 +605,7 @@ function App() {
 		if (!characters[name]) return;
 		// Wipe stored progress for the character across both class slots
 		// (in case it was re-classed at some point).
-		for (const p of ["standard", "monk"] as ProfileId[]) {
+		for (const { id: p } of profiles) {
 			localStorage.removeItem(getProgressKey(p, name));
 			localStorage.removeItem(getZoneByActKey(p, name));
 		}
@@ -625,6 +636,42 @@ function App() {
 		setFocusTracking(next);
 		localStorage.setItem("poe2-overlay-focus-track", next);
 		window.overlay?.setFocusTracking(next === "on");
+	};
+
+	const handleLogDebugChange = (next: "on" | "off") => {
+		setLogDebug(next);
+		localStorage.setItem("poe2-overlay-log-debug", next);
+		window.overlay?.setLogDebug(next === "on");
+	};
+
+	// Push initial log-debug state to main on mount.
+	useEffect(() => {
+		window.overlay?.setLogDebug(logDebug === "on");
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, []);
+
+	// The tail may report the version before this window has loaded, so ask
+	// once on mount and then follow live updates (a game restart can bring
+	// a new version).
+	useEffect(() => {
+		let cancelled = false;
+		window.overlay?.getGameVersion().then((v) => {
+			if (!cancelled) setGameVersion(v);
+		});
+		const unsub = window.overlay?.onGameVersion((v) => setGameVersion(v));
+		return () => {
+			cancelled = true;
+			unsub?.();
+		};
+	}, []);
+
+	const guidePatch = profileMap[profile]?.patch ?? "";
+	const patchWarningKey = `${profile}@${gameVersion ?? ""}`;
+	const showPatchWarning =
+		isPatchMismatch(guidePatch, gameVersion) && patchWarningDismissed !== patchWarningKey;
+	const dismissPatchWarning = () => {
+		setPatchWarningDismissed(patchWarningKey);
+		localStorage.setItem("poe2-overlay-patch-warning-dismissed", patchWarningKey);
 	};
 
 	// Push initial focus-tracking state to main on mount.
@@ -686,6 +733,25 @@ function App() {
 				onOpenSettings={() => setSettingsOpen((o) => !o)}
 				onCloseApp={() => window.overlay?.closeApp()}
 			/>
+			{showPatchWarning && (
+				<div className="learnBanner patchBanner" data-always-interactive="true">
+					<div className="learnBanner__body">
+						<div className="learnBanner__title">
+							Guide is for patch {guidePatch}, game is <strong>{gameVersion}</strong>
+						</div>
+						<div className="learnBanner__hint">
+							Routes, levels and rewards may be out of date until the guide is updated.
+						</div>
+					</div>
+					<button
+						className="learnBanner__close"
+						onClick={(e) => { e.currentTarget.blur(); dismissPatchWarning(); }}
+						title="Dismiss for this game version"
+					>
+						✕
+					</button>
+				</div>
+			)}
 			{pendingUnmapped && (
 				<div className="learnBanner" data-always-interactive="true">
 					<div className="learnBanner__body">
@@ -714,6 +780,8 @@ function App() {
 					defaultClientLogPath={defaultClientLogPath}
 					lastDetectedZone={lastDetectedZone}
 					focusTracking={focusTracking}
+					logDebug={logDebug}
+					gameVersion={gameVersion}
 					learnedMap={learnedMap}
 					characters={characters}
 					activeCharacter={activeCharacter}
@@ -724,6 +792,7 @@ function App() {
 					onAutocompleteOnLeaveChange={setAutocompleteOnLeave}
 					onClientLogPathChange={handleClientLogPathChange}
 					onFocusTrackingChange={handleFocusTrackingChange}
+					onLogDebugChange={handleLogDebugChange}
 					onDeleteLearned={deleteLearned}
 					onClearAllLearned={clearAllLearned}
 					onResetProfile={handleResetProfile}
@@ -743,7 +812,8 @@ function App() {
 						) : (
 							<div className="emptyState">
 								<div className="emptyTitle">{activeAct.label}</div>
-								<div className="emptyText">No zones added yet.</div>
+								<div className="emptyText">No guide for this act yet.</div>
+								{activeAct.subtitle && <div className="emptyText">{activeAct.subtitle}</div>}
 							</div>
 						)}
 					</main>

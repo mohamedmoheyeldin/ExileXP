@@ -1,4 +1,4 @@
-export type ActId = "act1" | "act2" | "act3" | "act4" | "interludes";
+export type ActId = "act1" | "act2" | "act3" | "act4" | "act5" | "act6" | "interludes";
 
 // ── Gem types ──────────────────────────────────────────────────────────────
 

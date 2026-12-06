@@ -177,7 +177,11 @@ textarea:focus-visible {
 }
 
 .actTab {
-	flex: 1;
+	/* Size to the label so seven tabs (Acts I–VI + Interludes) fit in the
+	   460px overlay; extra width is still shared out evenly. */
+	flex: 1 1 auto;
+	min-width: 0;
+	white-space: nowrap;
 	padding: 6px 2px 5px;
 	text-align: center;
 	font-size: var(--font-xs);
@@ -200,6 +204,11 @@ textarea:focus-visible {
 .actTab--active {
 	color: var(--text-gold);
 	border-bottom-color: var(--accent-bronze);
+}
+
+/* Acts with no zones written yet (Acts V–VI until after the 1.0 launch). */
+.actTab--empty:not(.actTab--active) {
+	opacity: 0.55;
 }
 
 /* ── Progress strip ───────────────────────────────────────── */

@@ -40,7 +40,7 @@ export default function OverlayHeader({ profile, activeActId, clickThrough, onTo
 	async function handleCopyRegex(e: React.MouseEvent<HTMLButtonElement>) {
 		e.currentTarget.blur();
 		if (!actRegex) return;
-		let ok = false;
+		let ok: boolean;
 		try {
 			if (navigator.clipboard?.writeText) {
 				await navigator.clipboard.writeText(actRegex);

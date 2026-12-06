@@ -12,8 +12,9 @@ export default function ActTabs({ acts, activeActId, onSelectAct }: Props) {
 			{acts.map((act) => (
 				<button
 					key={act.id}
-					className={`actTab ${act.id === activeActId ? "actTab--active" : ""}`}
+					className={`actTab${act.id === activeActId ? " actTab--active" : ""}${act.zones.length === 0 ? " actTab--empty" : ""}`}
 					onClick={() => onSelectAct(act.id)}
+					title={act.zones.length === 0 ? `${act.label}: no guide yet` : act.title}
 				>
 					{act.label}
 				</button>
