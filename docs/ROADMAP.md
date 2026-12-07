@@ -62,23 +62,23 @@ Two rules apply to every phase: the app must keep working for any player, with o
 
 ### Works with or without a profile
 
-- [ ] Make profiles optional. "No profile" uses the base route, and a profile only overrides the zones it covers; anything it leaves out falls back to the base route.
-- [ ] Never dead-end. Next, Prev and autodetect keep working past the end of the written guide, into unwritten acts and the endgame.
-- [ ] Show a generic zone card for any zone with no guide content: area name, area level, your level against it, and time spent in the zone, all read from the log.
-- [ ] Show a clear "no guide for this zone yet" state with a button to add a personal note, instead of an empty card.
-- [ ] Keep progress per character, and create a character slot automatically the first time a new character name appears in the log.
-- [ ] Let every class use the app on day one: class-specific extras (gem panel, build notes) appear only when a profile for that class exists.
+- [x] Make profiles optional. "No profile" uses the base route, and a profile only overrides the zones it covers; anything it leaves out falls back to the base route. The base route (was "Standard") is the default; profiles list their `classes`. (done 2026-12-06, e23f2ea)
+- [x] Never dead-end. Next, Prev and autodetect keep working past the end of the written guide, into unwritten acts and the endgame. Prev/Next cross acts; autodetect shows the live zone card for zones the guide doesn't cover. (done 2026-12-06, e23f2ea)
+- [x] Show a generic zone card for any zone with no guide content: area name, area level, your level against it, and time spent in the zone, all read from the log. `LiveZoneCard`. (done 2026-12-06, e23f2ea)
+- [x] Show a clear "no guide for this zone yet" state with a button to add a personal note, instead of an empty card. (done 2026-12-06, e23f2ea)
+- [x] Keep progress per character, and create a character slot automatically the first time a new character name appears in the log. (done 2026-12-06, e23f2ea)
+- [x] Let every class use the app on day one: class-specific extras (gem panel, build notes) appear only when a profile for that class exists. The gem panel only shows for profiles with gems; other classes get the base route. (done 2026-12-06, e23f2ea)
 
 ### Finds your info automatically
 
-- [ ] Find the game folder from Steam's `libraryfolders.vdf` (every Steam library, not just C:), the Epic Games manifests and the standalone client's default paths. On this PC it is the Steam path in Project facts.
-- [ ] Find Client.txt from the game folder and pick the right one when both Client.txt and LatestClient.txt exist.
-- [ ] Read the character name, class and level from the log, and select the matching character slot and profile.
-- [ ] Restore the current zone on startup by reading back through the log to the last `[SCENE] Set Source` line.
-- [ ] Detect when the game starts and closes (`LOG FILE OPENING` and `Closing game gracefully` lines) and when it gains or loses focus (`[WINDOW] Gained focus` / `Lost focus`).
-- [ ] Read the game's language and UI settings from its config file in `Documents\My Games\Path of Exile 2` (confirm the file name after launch).
-- [ ] Place the overlay on the monitor the game is running on.
-- [ ] Show every detected value in Settings with a manual override, and a "Re-detect" button.
+- [x] Find the game folder from Steam's `libraryfolders.vdf` (every Steam library, not just C:), the Epic Games manifests and the standalone client's default paths. On this PC it is the Steam path in Project facts. `electron/gameLocate.ts`. (done 2026-12-06, e23f2ea)
+- [x] Find Client.txt from the game folder and pick the right one when both Client.txt and LatestClient.txt exist. Picks the more recently written file. (done 2026-12-06, e23f2ea)
+- [x] Read the character name, class and level from the log, and select the matching character slot and profile. From `: Name (Class) is now level N` lines; ascendancies map to classes in `src/data/classes.ts`. (done 2026-12-06, e23f2ea)
+- [x] Restore the current zone on startup by reading back through the log to the last `[SCENE] Set Source` line. Main keeps the game state and the renderer fetches it on mount. (done 2026-12-06, e23f2ea)
+- [x] Detect when the game starts and closes (`LOG FILE OPENING` and `Closing game gracefully` lines) and when it gains or loses focus (`[WINDOW] Gained focus` / `Lost focus`). Parsed into the game state (`running`). The focus lines are parsed but not yet used for hiding: see the PowerShell item in Phase 2. (done 2026-12-06, e23f2ea)
+- [x] Read the game's language and UI settings from its config file in `Documents\My Games\Path of Exile 2` (confirm the file name after launch). File is `poe2_production_Config.ini`; the 0.5 file has no language key, so Settings shows resolution and window mode, and the language only if present. (done 2026-12-06, e23f2ea)
+- [x] Place the overlay on the monitor the game is running on. Setting "Move the overlay to the game's monitor". (done 2026-12-06, e23f2ea)
+- [x] Show every detected value in Settings with a manual override, and a "Re-detect" button. Folder, log, version and display, with Browse (override) and Re-detect. (done 2026-12-06, e23f2ea)
 
 ## Phase 1 — Ready for 1.0 launch
 
@@ -92,6 +92,7 @@ Goal: on December 11 the overlay follows you from Act 1 to the end of Act 6 with
 - [x] Add a "Patch" field to each profile and show a warning banner when the guide's patch doesn't match the game's. (done 2026-12-06, 6419866)
 - [x] Add a log-debug mode that writes every unmatched Client.txt line to a file, so new 1.0 zones and log changes are easy to collect. (done 2026-12-06, 6419866)
 - [ ] Check on launch day that the 1.0 Client.txt still has the `User agent: PoE poe2_production/tags/<version>` line the patch warning relies on, and that a 1.0 game shows the banner on the 0.5 profiles.
+- [ ] On launch day, check the level-up (`: Name (Class) is now level N`) and death (`: Name has been slain.`) lines in a 1.0 Client.txt. They come from PoE 1's format and haven't been seen in a 0.5 log on this PC; the character tracker, death counter and collector rely on them.
 
 ### Launch week (Dec 11–18)
 
@@ -103,7 +104,8 @@ Goal: on December 11 the overlay follows you from Act 1 to the end of Act 6 with
 - [ ] Decide what happens to the Interludes in 1.0 (still a separate section, folded into the acts, or removed) and update `interludes.ts`.
 - [ ] Re-verify target levels and rewards in Acts 1–4 against the 1.0 campaign.
 - [ ] Update or retire the Monk profile and gem panel for 1.0, depending on whether its source guide is updated.
-- [ ] Add `shadow` and `duelist` to `ProfileId` so profiles can be added for them (content comes in Phase 4).
+- [x] Add `shadow` and `duelist` to `ProfileId` so profiles can be added for them (content comes in Phase 4). Done differently: `BaseClass` in `src/data/classes.ts` lists all ten classes and profiles name the classes they cover. A Shadow or Duelist profile only needs a new `ProfileId` entry with its content. (done 2026-12-06, e23f2ea)
+- [ ] Add the Shadow and Duelist ascendancy names to `src/data/classes.ts` once known, so their characters map to the right class.
 - [ ] Update the README and CHANGELOG, bump to v0.2.0 and publish a release.
 
 ## Phase 2 — Fixes and code health
@@ -116,28 +118,31 @@ These are problems found by reading the code. None block launch, but most make e
 - [ ] The zone map lives in `electron/clientLogTail.ts` and its display names must match `zone.name` in the act files letter for letter. Key zones by area ID in one shared data file so a renamed zone can't silently break detection.
 - [ ] The "You have entered" fallback regex is English-only. Players using a localized client lose that fallback; rely on area IDs first and document which languages work.
 - [ ] Focus tracking runs a permanent PowerShell loop. Replace it with a native Win32 call (for example through koffi) to cut CPU use and antivirus false positives.
-- [ ] Hotkeys (Ctrl+Shift+X / H) are hardcoded and fail silently if another app owns them. Make them configurable and show an error when registration fails.
+- [x] Hotkeys (Ctrl+Shift+X / H) are hardcoded and fail silently if another app owns them. Make them configurable and show an error when registration fails. Settings → Hotkeys; banner on failure. (done 2026-12-06, e23f2ea)
 - [ ] Check window placement on multi-monitor setups and when a monitor is unplugged (the saved position may be off-screen).
+- [ ] Personal notes exist only for zones without a guide (live zone card). Notes on guide zones and tasks are still to do (Phase 4 "Personal notes").
 
 ### Code structure
 
-- [ ] Split `src/App.tsx` (774 lines) into hooks and a small store (progress, settings, characters, autodetect).
-- [ ] Replace the ten-plus loose localStorage keys with one versioned settings object and a migration step.
-- [ ] Save progress to a JSON file in `%APPDATA%\ExileXP` through the main process, so it survives a cache clear and is easy to back up.
+- [x] Split `src/App.tsx` (774 lines) into hooks and a small store (progress, settings, characters, autodetect). `src/state/` (store, actions, data format), `src/hooks/`, new components; App.tsx is ~230 lines. (done 2026-12-06, e23f2ea)
+- [x] Replace the ten-plus loose localStorage keys with one versioned settings object and a migration step. `src/state/appData.ts`, version 1. (done 2026-12-06, e23f2ea)
+- [x] Save progress to a JSON file in `%APPDATA%\ExileXP` through the main process, so it survives a cache clear and is easy to back up. `exilexp-data.json` plus `.bak`. (done 2026-12-06, e23f2ea)
 - [ ] Remove leftover Vite template files (`src/assets/react.svg`, `vite.svg`, unused `index.css` rules).
 - [ ] Add a schema check (for example zod) that validates profile and act data at build time: duplicate task IDs, unknown zone IDs, missing levels.
 
 ### Quality and tooling
 
 - [x] Add Vitest with tests for the log parser (using sample Client.txt files), zone lookup and profile merging. (done 2026-12-06, 16cb180 + f6a7fba)
-- [ ] `.gitignore` ignores all of `.claude/`, so `.claude/commands/collect-1.0-data.md` (data collection job) can't be committed. Narrow it to `.claude/settings.local.json` when that command is added.
+- [x] `.gitignore` ignores all of `.claude/`, so `.claude/commands/collect-1.0-data.md` (data collection job) can't be committed. Narrow it to `.claude/settings.local.json` when that command is added. Narrowed to local files; raw collector output and the command state are ignored. (done 2026-12-06, e23f2ea)
 - [x] Add a CI workflow that runs lint, typecheck and tests on every push and pull request (today only the release workflow exists). (done 2026-12-06, f6a7fba + 1c2b5c2)
 - [ ] Release workflow was moved to Node 24, checkout/setup-node v7, no dependency cache, and now runs the checks before building (f6a7fba, 1c2b5c2). It only runs on a tag, so it's untested: confirm on the v0.2.0 release.
 - [ ] `softprops/action-gh-release` is on v2; v3 is out. Read its breaking changes and upgrade with the v0.2.0 release.
 - [ ] Upgrade Electron, Vite and other dependencies, and turn on the renderer sandbox (context isolation is already on).
 - [x] Fix the two existing ESLint errors (`App.tsx` setState in effect, `OverlayHeader.tsx` unused assignment) and add `npm run lint` / `npm run typecheck`. (done 2026-12-06, 6419866)
 - [ ] `npm install` on this PC left Electron's binary unextracted (`node_modules/electron/dist` had one file; its install script exits 0 silently). Worked around by extracting the cached zip from `%LOCALAPPDATA%\electron\Cache` with Windows `tar`. Document it in the README or find the cause.
-- [ ] The log tail sends its startup catch-up (current zone, scene cleared) right after the window is created, possibly before the renderer is listening. Game version is fetched on demand to avoid this; check whether the zone catch-up is ever lost and fix it the same way.
+- [x] The log tail sends its startup catch-up (current zone, scene cleared) right after the window is created, possibly before the renderer is listening. Game version is fetched on demand to avoid this; check whether the zone catch-up is ever lost and fix it the same way. Game state is fetched on mount. (done 2026-12-06, e23f2ea)
+- [ ] Vitest fails every suite with "Cannot read properties of undefined (reading 'config')" when run from a working folder with a lower-case drive letter (`c:\Projects\ExileXP`, as the Claude Code bash tool starts). Run tests from PowerShell or after `cd "C:/Projects/ExileXP"`. CI isn't affected. Setting the Vitest `root` didn't help; report upstream or find the cause.
+- [ ] The release workflow now builds the installer, uploads `latest.yml` and the blockmap, and signs when `WIN_CSC_LINK` / `WIN_CSC_KEY_PASSWORD` secrets exist. Confirm all of it on the v0.2.0 release, and that an installed v0.2.0 updates to the next release.
 
 ## Phase 3 — Upgrades to existing features
 
@@ -155,14 +160,14 @@ These make what the app already does look and work better.
 ### Autodetect and progress
 
 - [ ] Auto-tick tasks that can be read from the log (zone entered, boss area entered, waypoint used).
-- [ ] Detect the character's name and class from Client.txt and switch to the matching character slot and profile automatically.
+- [x] Detect the character's name and class from Client.txt and switch to the matching character slot and profile automatically. Same as the core requirement. (done 2026-12-06, e23f2ea)
 - [ ] Undo for the last tick and the last "catch up to current zone".
-- [ ] Progress export as a readable JSON file as well as base64.
-- [ ] Clear "not mapped yet" state in the header for zones the app doesn't know, with a one-click way to map them.
+- [x] Progress export as a readable JSON file as well as base64. Copy as JSON or as a text string; import takes both. (done 2026-12-06, e23f2ea)
+- [x] Clear "not mapped yet" state in the header for zones the app doesn't know, with a one-click way to map them. The live zone card names the unknown area ID; clicking a zone in the strip links it. (done 2026-12-06, e23f2ea)
 
 ### Settings
 
-- [ ] Detect PoE2 installs from Steam's library files and the Epic manifest, not only fixed drive paths.
+- [x] Detect PoE2 installs from Steam's library files and the Epic manifest, not only fixed drive paths. Same as the core requirement. (done 2026-12-06, e23f2ea)
 - [ ] Start with Windows, and start minimized to the tray.
 - [ ] A first-run setup screen: game folder, profile, hotkeys.
 
@@ -172,10 +177,10 @@ These go beyond the original app. The first group uses data the game already wri
 
 ### Uses the game log
 
-- [ ] Level tracker: read "is now level N" lines and show your level against the zone's target level, coloured green, amber or red.
-- [ ] Over/under-level warning: compare your level with the area level from the "Generating level X area" line and warn before the XP penalty kicks in.
-- [ ] Run timer and splits: time each zone and act from log timestamps, save personal bests and show ahead/behind like a speedrun splitter.
-- [ ] Death counter: count deaths per act and per run.
+- [x] Level tracker: read "is now level N" lines and show your level against the zone's target level, coloured green, amber or red. Run bar and zone card compare with the zone's target level. (done 2026-12-06, e23f2ea)
+- [x] Over/under-level warning: compare your level with the area level from the "Generating level X area" line and warn before the XP penalty kicks in. The live zone card compares your level with the area level, using a 3 + level/16 safe range (an approximation of the XP penalty). (done 2026-12-06, e23f2ea)
+- [x] Run timer and splits: time each zone and act from log timestamps, save personal bests and show ahead/behind like a speedrun splitter. Time spent in areas (capped at 30 min per visit), act splits with personal bests in Settings. No live ahead/behind display yet. (done 2026-12-06, e23f2ea)
+- [x] Death counter: count deaths per act and per run. (done 2026-12-06, e23f2ea)
 - [ ] Run history: a summary after each campaign run (total time, deaths, slowest zones) to compare league starts.
 
 ### Guides and builds
@@ -203,10 +208,11 @@ These go beyond the original app. The first group uses data the game already wri
 
 ## Phase 5 — Distribution and polish
 
-- [ ] Auto-update: wire up electron-updater against GitHub Releases, so a guide fix reaches players without a manual download.
+- [x] Auto-update: wire up electron-updater against GitHub Releases, so a guide fix reaches players without a manual download. NSIS installer updates itself; the portable exe checks GitHub's latest release and links to it. (done 2026-12-06, e23f2ea)
 - [ ] Guide updates without a new exe: load guide data from a versioned JSON file the app can download, so route fixes don't need a full release.
 - [ ] Code signing: sign the exe to remove the SmartScreen warning (SignPath offers free signing for open-source projects; Azure Trusted Signing is a low-cost paid option).
-- [ ] Installer option: an NSIS installer next to the portable exe, with Start Menu entry and uninstaller.
+  - Wired up in e23f2ea: electron-builder signs from the `WIN_CSC_LINK` / `WIN_CSC_KEY_PASSWORD` repository secrets, and builds unsigned without them. Still needed: get a certificate (SignPath for open source, or Azure Trusted Signing) and add the secrets. See `docs/SIGNING.md`.
+- [x] Installer option: an NSIS installer next to the portable exe, with Start Menu entry and uninstaller. Per-user NSIS installer next to the portable exe. (done 2026-12-06, e23f2ea)
 - [ ] winget listing so it installs with one command.
 - [ ] Docs: new screenshots, a short GIF of autodetect, a CONTRIBUTING guide and a guide-format reference for people writing profiles.
 - [ ] Issue templates: "wrong route step", "unmapped zone" (with the log line), "bug".
@@ -218,17 +224,17 @@ The job gathers what's needed to update the app from real 1.0 play: area IDs, th
 
 ### Piece 1 — Collector inside ExileXP
 
-- [ ] Add a "Collect game data" setting (on by default in dev builds, opt-in in releases).
-- [ ] While tailing Client.txt, the main process writes these files to `%APPDATA%\ExileXP\collector\` (dev builds: `research/poe2-1.0/raw/` in the repo):
+- [x] Add a "Collect game data" setting (on by default in dev builds, opt-in in releases). (done 2026-12-06, e23f2ea)
+- [x] While tailing Client.txt, the main process writes these files to `%APPDATA%\ExileXP\collector\` (dev builds: `research/poe2-1.0/raw/` in the repo): (done 2026-12-06, e23f2ea)
   - `areas.json`: area ID, display name, area level, first and last seen, visit count, order first entered, and whether the ID is already mapped.
   - `character-events.json`: level-ups, deaths, character name and class, each with the area at that moment.
   - `npc-dialogue.json`: NPC speech lines with area and time (last 500), for detecting quest steps.
   - `unknown-lines.json`: de-duplicated sample of game-related lines the parser doesn't recognise, with counts (max 300), so log format changes are noticed.
-- [ ] Strip IP and server addresses before anything is written, and ignore lines dated before 2026-12-11 (pre-1.0).
+- [x] Strip IP and server addresses before anything is written, and ignore lines dated before 2026-12-11 (pre-1.0). (done 2026-12-06, e23f2ea)
 
 ### Piece 2 — Claude Code command
 
-- [ ] Add `.claude/commands/collect-1.0-data.md`, a slash command that:
+- [x] Add `.claude/commands/collect-1.0-data.md`, a slash command that: (done 2026-12-06, e23f2ea)
   1. Reads the collector output, or parses Client.txt directly if the collector isn't built yet (only lines newer than the last run, tracked in `research/poe2-1.0/state.json`; process the whole file if it shrank, since the game rotated it).
   2. Merges the results into `research/poe2-1.0/` without dropping earlier data.
   3. Rewrites `research/poe2-1.0/findings.md`: route so far by act in order entered, new or unmapped area IDs, character level on entering each zone, deaths per zone, and any log format change against the regexes in `electron/clientLogTail.ts`.
@@ -277,3 +283,4 @@ The focus lines also feed Phase 2: if they turn out to be reliable, the app can 
 - 2026-12-06 — Phase 1 "Before launch" done: npm install + dev run (tail found the Steam Client.txt, game 0.5.5h); Act V/VI added (empty) with tabs that fit 460 px; patch field + mismatch banner from the Client.txt version line; log-debug mode; existing lint errors fixed and lint/typecheck scripts added. Next: Phase 2 focus-watcher PID fix and Vitest tests for the log parser (per "Order of work"), then launch-week items on Dec 11.
 - 2026-12-06 — Phase 2: focus watcher now matches ExileXP by process ID (checked live: the overlay's own window reports as "electron" with an ExileXP PID). Log parsing moved to electron/logParser.ts; Vitest added with 33 tests over a synthetic 0.5 log. Next: zone lookup and profile merge tests, CI workflow, then launch-week items on Dec 11.
 - 2026-12-06 — Phase 2: zone lookup and profile merge tests (57 tests total; same-name zone choice moved from App.tsx to zoneLookup.pickZoneHit; data checks for unique zone/task IDs and valid override zone IDs). CI workflow added and green on GitHub (Windows, Node 24). Release workflow updated but untested until the next tag. Next: launch-week items on Dec 11.
+- 2026-12-06 — Core requirements and more (e23f2ea): profiles optional (base route default, profiles picked by class from the log), live zone card for zones without a guide with personal notes, Prev/Next across acts. Game found via Steam libraries/Epic/standalone, character and level from the log with auto-created slots, overlay follows the game's monitor, detected values and Re-detect in Settings. 1.0 data collector and `/collect-1.0-data`. App.tsx split into store/actions/hooks; progress saved to `exilexp-data.json` with migration; configurable hotkeys; level tracker, run timer with splits, death counter; NSIS installer with auto-update; signing wired but needs a certificate. 95 tests. Found that Vitest breaks with a lower-case drive letter in the working folder. Next: on launch day check the version, level-up and death lines, play with the collector on and run `/collect-1.0-data`, then write Acts 5–6 and ship v0.2.0.
