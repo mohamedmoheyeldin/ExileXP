@@ -7,10 +7,10 @@
     "name": "andreins"
   },
   "license": "MIT",
-  "homepage": "https://github.com/andreins/ExileXP",
+  "homepage": "https://github.com/mohamedmoheyeldin/ExileXP",
   "repository": {
     "type": "git",
-    "url": "https://github.com/andreins/ExileXP.git"
+    "url": "https://github.com/mohamedmoheyeldin/ExileXP.git"
   },
   "private": false,
   "type": "module",
@@ -25,10 +25,11 @@
     "lint": "eslint .",
     "test": "vitest run",
     "typecheck": "tsc -b && tsc -p electron/tsconfig.json --noEmit",
-    "dist": "npm run build && electron-builder --win portable --publish=never",
-    "dist:dir": "npm run build && electron-builder --win portable --dir"
+    "dist": "npm run build && electron-builder --win --publish=never",
+    "dist:dir": "npm run build && electron-builder --win --dir"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "react": "^19.2.6",
     "react-dom": "^19.2.6"
   },
@@ -80,17 +81,37 @@
     "win": {
       "target": [
         {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
           "target": "portable",
           "arch": [
             "x64"
           ]
         }
       ],
-      "icon": "build/icon.ico",
-      "artifactName": "ExileXP-${version}-portable.exe"
+      "icon": "build/icon.ico"
     },
     "portable": {
-      "artifactName": "ExileXP-${version}-portable.exe"
+      "artifactName": "ExileXP-${version}-portable.${ext}"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "mohamedmoheyeldin",
+      "repo": "ExileXP"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createStartMenuShortcut": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "ExileXP",
+      "artifactName": "ExileXP-${version}-setup.${ext}",
+      "deleteAppDataOnUninstall": false
     }
   }
 }

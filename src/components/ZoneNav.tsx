@@ -1,18 +1,21 @@
 import { useRef, useState } from "react";
 
 type Props = {
-	activeIndex: number;
-	totalZones: number;
+	// Prev/Next cross into the neighbouring act; they're only off at the
+	// very start and end of the guide.
+	prevLabel: string | null;
+	nextLabel: string | null;
 	isZoneDone: boolean;
 	canCatchUp: boolean;
 	onPrev: () => void;
 	onNext: () => void;
-	onMarkDone: () => void;
+	onMarkDone?: () => void; // omitted where there's no zone to complete
+
 	onCatchUp: () => void;
 	currentZoneName: string | null;
 };
 
-export default function ZoneNav({ activeIndex, totalZones, isZoneDone, canCatchUp, onPrev, onNext, onMarkDone, onCatchUp, currentZoneName }: Props) {
+export default function ZoneNav({ prevLabel, nextLabel, isZoneDone, canCatchUp, onPrev, onNext, onMarkDone, onCatchUp, currentZoneName }: Props) {
 	const [confirming, setConfirming] = useState(false);
 	const confirmTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -49,7 +52,8 @@ export default function ZoneNav({ activeIndex, totalZones, isZoneDone, canCatchU
 			<button
 				className="zoneNavBtn"
 				onClick={(e) => { e.currentTarget.blur(); onPrev(); }}
-				disabled={activeIndex === 0}
+				disabled={prevLabel === null}
+				title={prevLabel ?? undefined}
 			>
 				‹ Prev
 			</button>
@@ -64,17 +68,20 @@ export default function ZoneNav({ activeIndex, totalZones, isZoneDone, canCatchU
 				</button>
 			)}
 
-			<button
-				className={`zoneNavBtn zoneNavBtn--complete ${isZoneDone ? "zoneNavBtn--done" : ""}`}
-				onClick={(e) => { e.currentTarget.blur(); onMarkDone(); }}
-			>
-				{isZoneDone ? "✓ Undo Zone" : "✓ Complete"}
-			</button>
+			{onMarkDone && (
+				<button
+					className={`zoneNavBtn zoneNavBtn--complete ${isZoneDone ? "zoneNavBtn--done" : ""}`}
+					onClick={(e) => { e.currentTarget.blur(); onMarkDone(); }}
+				>
+					{isZoneDone ? "✓ Undo Zone" : "✓ Complete"}
+				</button>
+			)}
 
 			<button
 				className="zoneNavBtn"
 				onClick={(e) => { e.currentTarget.blur(); onNext(); }}
-				disabled={activeIndex >= totalZones - 1}
+				disabled={nextLabel === null}
+				title={nextLabel ?? undefined}
 			>
 				Next ›
 			</button>

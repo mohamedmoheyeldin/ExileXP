@@ -1,3 +1,5 @@
+import type { Detected, GameState, HotkeyStatus, UpdateStatus } from "./types/overlay";
+
 export {};
 
 declare global {
@@ -24,6 +26,25 @@ declare global {
 			setLogDebug: (enabled: boolean) => void;
 			// Resolves to the folder path, or null if it couldn't be opened.
 			openLogDebugFolder: () => Promise<string | null>;
+			loadDataSync: () => string | null;
+			saveData: (json: string) => void;
+			openDataFolder: () => Promise<string | null>;
+			getGameState: () => Promise<GameState>;
+			onGameState: (cb: (state: GameState) => void) => () => void;
+			onDeath: (cb: (name: string) => void) => () => void;
+			getDetected: () => Promise<Detected>;
+			redetect: () => Promise<Detected>;
+			setCollectData: (enabled: boolean) => void;
+			openCollectorFolder: () => Promise<string | null>;
+			isDev: () => Promise<boolean>;
+			setFollowGameMonitor: (enabled: boolean) => void;
+			getHotkeyStatus: () => Promise<HotkeyStatus | null>;
+			setHotkeys: (map: { clickThrough: string; hide: string }) => Promise<HotkeyStatus>;
+			suspendHotkeys: (suspend: boolean) => void;
+			getUpdateStatus: () => Promise<UpdateStatus>;
+			checkForUpdate: () => Promise<UpdateStatus>;
+			installUpdate: () => Promise<void>;
+			onUpdateStatus: (cb: (status: UpdateStatus) => void) => () => void;
 		};
 	}
 }

@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    name: Build portable .exe and publish release
+    name: Build installer and portable .exe, publish release
     runs-on: windows-latest
 
     steps:
@@ -35,21 +35,39 @@ jobs:
           npm run typecheck
           npm test
 
-      - name: Build portable .exe
+      # Code signing is optional: with the secrets set (see docs/SIGNING.md)
+      # electron-builder signs both exes; without them it builds unsigned.
+      - name: Build installer and portable .exe
         run: npm run dist
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
 
-      - name: Locate artifact
+      # The installer updates itself from latest.yml + the .blockmap, so
+      # all of them are attached to the release.
+      - name: Locate artifacts
         id: artifact
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Path release -Filter "ExileXP-*-portable.exe" | Select-Object -First 1
-          if (-not $exe) { Write-Error "No portable .exe produced"; exit 1 }
-          $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash
-          Write-Host "Artifact: $($exe.FullName)"
-          Write-Host "SHA-256:  $hash"
-          "path=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-          "name=$($exe.Name)"     | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-          "sha256=$hash"          | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          $setup = Get-ChildItem -Path release -Filter "ExileXP-*-setup.exe" | Select-Object -First 1
+          $portable = Get-ChildItem -Path release -Filter "ExileXP-*-portable.exe" | Select-Object -First 1
+          $latest = Get-Item release/latest.yml -ErrorAction SilentlyContinue
+          if (-not $setup -or -not $portable -or -not $latest) { Write-Error "Missing build output"; exit 1 }
+          $blockmap = Get-Item "$($setup.FullName).blockmap" -ErrorAction SilentlyContinue
+          $setupHash = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash
+          $portableHash = (Get-FileHash $portable.FullName -Algorithm SHA256).Hash
+          Write-Host "Installer: $($setup.Name) $setupHash"
+          Write-Host "Portable:  $($portable.Name) $portableHash"
+          # Forward-slash relative paths: the release action reads them as globs.
+          $files = @("release/$($setup.Name)", "release/$($portable.Name)", "release/latest.yml")
+          if ($blockmap) { $files += "release/$($blockmap.Name)" }
+          "files<<EOF"                  | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          $files                        | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "EOF"                         | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "setup_name=$($setup.Name)"   | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "setup_sha256=$setupHash"     | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "portable_name=$($portable.Name)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "portable_sha256=$portableHash"   | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Determine release flags
         id: release_meta
@@ -72,19 +90,17 @@ jobs:
           prerelease: ${{ steps.release_meta.outputs.prerelease }}
           fail_on_unmatched_files: true
           generate_release_notes: true
-          files: ${{ steps.artifact.outputs.path }}
+          files: ${{ steps.artifact.outputs.files }}
           body: |
-            Built from this tag's commit via the linked Actions run — proves the .exe came from CI, not someone's laptop.
+            Built from this tag's commit by the linked Actions run.
 
             ## Download
 
-            Grab `${{ steps.artifact.outputs.name }}` from the assets below. No install needed — just double-click.
+            - **Installer** (updates itself): `${{ steps.artifact.outputs.setup_name }}`
+              SHA-256 `${{ steps.artifact.outputs.setup_sha256 }}`
+            - **Portable** (no install; shows a notice when an update is out): `${{ steps.artifact.outputs.portable_name }}`
+              SHA-256 `${{ steps.artifact.outputs.portable_sha256 }}`
 
-            **SHA-256**: `${{ steps.artifact.outputs.sha256 }}`
+            Verify with PowerShell: `Get-FileHash .\<file> -Algorithm SHA256`
 
-            Verify with PowerShell:
-            ```
-            Get-FileHash .\${{ steps.artifact.outputs.name }} -Algorithm SHA256
-            ```
-
-            First-run will trigger Windows SmartScreen — see the README install section for the bypass (the binary is unsigned to keep the project free).
+            If the build isn't signed yet, Windows SmartScreen warns on first run: see the README install section.

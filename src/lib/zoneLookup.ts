@@ -5,13 +5,14 @@ import type { ActGuide, ActId } from "../types/guide";
 export const normalizeZoneName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 export type ZoneHit = { actId: ActId; zoneIndex: number };
+export type ZoneIndex = Map<string, ZoneHit[]>;
 
 // Returns every (act, zoneIndex) pair whose zone name normalises to the
 // same key. Some campaigns have a town zone that's entered twice (e.g.,
 // Act 3 Ziggurat Encampment as the initial town AND again as a return
 // visit; Infested Barrens similarly), so a single zone name can resolve
-// to multiple positions. Disambiguation lives in App.tsx.
-export function buildIndex(guide: ActGuide[]): Map<string, ZoneHit[]> {
+// to multiple positions; pickZoneHit chooses between them.
+export function buildIndex(guide: ActGuide[]): ZoneIndex {
 	const index = new Map<string, ZoneHit[]>();
 	for (const act of guide) {
 		act.zones.forEach((zone, zoneIndex) => {

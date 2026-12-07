@@ -25,8 +25,16 @@ release
 *.sln
 *.sw?
 
-# Per-user Claude Code config (settings.local.json, etc.)
-.claude/
+# Per-user Claude Code config. Shared slash commands in .claude/commands/
+# are committed.
+.claude/settings.local.json
+.claude/*.local.*
+
+# Raw output of the data collector (character names, NPC lines from local
+# play) and the /collect-1.0-data run state. Only the merged findings in
+# research/poe2-1.0/ are committed.
+research/poe2-1.0/raw/
+research/poe2-1.0/state.json
 
 # Stray tool-output filenames that include literal Windows paths
 # (artifact of a tool misinterpreting "C:\..." as a filename)

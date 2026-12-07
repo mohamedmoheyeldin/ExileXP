@@ -13,11 +13,26 @@ Preparing for Path of Exile 2 1.0 (December 11, 2026).
 - **Patch warning.** The overlay reads the game version from Client.txt and shows a banner when the guide was written for a different patch (for example a 0.5 guide on a 1.0 game). It can be dismissed per game version.
 - **Game version in Settings**, under the Path of Exile 2 folder.
 - **Log debug mode** (Settings, off by default): saves every Client.txt line the overlay doesn't recognise to `%APPDATA%\ExileXP\log-debug\unmatched-<date>.log`, with server addresses removed. An "Open folder" button opens the folder.
+- **Works for every class without a profile.** The base route (formerly "Standard") is the default; a class profile only adds its own steps where it has them.
+- **Zone card for zones without a guide**: zone name, area level, your level against it, and time in the zone, all read from the game log. Shown for unwritten acts, hideouts and the endgame, with a personal note per zone.
+- **Prev / Next cross into the next act**, including acts without a guide yet, instead of stopping at the end of an act.
+- **Follows your character from the log**: name, class and level come from level-up lines. A new character gets its own progress slot and the profile for its class automatically. Ascendancy names map back to their class.
+- **Level tracker**: your level next to each zone's target level, green when on track, amber or red when under or over.
+- **Run timer, act splits and deaths**: time spent in areas per character, the time each act was reached with your best, and deaths per act. Reset from Settings.
+- **Finds the game anywhere**: every Steam library (`libraryfolders.vdf`), Epic Games installs and the standalone client. Picks the newer of Client.txt and LatestClient.txt. Settings shows the detected folder, log, version and display settings, with **Re-detect**.
+- **Moves to the game's monitor** when the game is on a different screen (can be turned off).
+- **Configurable hotkeys** in Settings. A banner explains when a shortcut can't be registered because another program uses it.
+- **Collect game data** (Settings; on in dev builds, opt-in in releases): records area IDs, area levels, level-ups, deaths and NPC lines from 1.0 play for updating the guide. Player chat and server addresses are never saved.
+- **Installer with auto-update**: `ExileXP-<version>-setup.exe` installs per user and updates itself from GitHub Releases. The portable exe shows a notice and download link when a new version is out.
 
 ### Changed
+- **Progress is saved to a file**, `%APPDATA%\ExileXP\exilexp-data.json` (with a `.bak` of the previous save), instead of browser storage, so it survives a cache clear and is easy to back up. Existing progress is moved over automatically on first start.
+- Export and import now cover everything (all characters and settings), as readable JSON or a text string.
 - Act tabs size to their labels so all seven fit in the overlay.
 
 ### Fixed
+- A Client.txt location chosen in Settings is now used again after a restart.
+- The zone the player is in at startup is no longer missed when the window loads after the log was read.
 - With "Only show overlay when Path of Exile 2 is focused" on, the overlay no longer stays visible when another app whose process is named "electron" is in front. ExileXP now recognises its own windows by process ID.
 
 ## [0.1.0] — 2026-05-27

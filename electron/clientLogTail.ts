@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { BrowserWindow } from "electron";
-import { findCatchUp, findLastGameVersion, parseLine } from "./logParser.js";
+import { findCatchUp, findLastGameVersion, parseLine, type ParsedLine } from "./logParser.js";
 
 // Startup catch-up reads this much from the end of Client.txt to find the
 // current zone.
@@ -30,6 +30,10 @@ type TailHooks = {
 	onUnmatchedLine?: (line: string) => void;
 	// Game version from the most recent game start, or null if not found.
 	onGameVersion?: (version: string | null) => void;
+	// Every live line, parsed (game state, data collector).
+	onLine?: (line: string, parsed: ParsedLine) => void;
+	// The last part of the log read at startup (character, area).
+	onHistory?: (lines: string[]) => void;
 };
 
 export function createClientLogTail(
@@ -55,15 +59,18 @@ export function createClientLogTail(
 		console.log("[clientLogTail] watching", p, "size=" + stat.size);
 
 		try {
-			const version = findLastGameVersion(readTailLines(p, stat.size, VERSION_SCAN_BYTES));
+			const history = readTailLines(p, stat.size, VERSION_SCAN_BYTES);
+			const version = findLastGameVersion(history);
 			console.log("[clientLogTail] game version =", version);
 			hooks.onGameVersion?.(version);
+			hooks.onHistory?.(history);
 		} catch (e) {
 			console.warn("[clientLogTail] version scan failed:", e);
 		}
 
 		function emit(line: string) {
 			const parsed = parseLine(line);
+			hooks.onLine?.(line, parsed);
 			switch (parsed.kind) {
 				case "version":
 					console.log("[clientLogTail] game version =", parsed.version);
@@ -101,7 +108,7 @@ export function createClientLogTail(
 				case "unmatched":
 					hooks.onUnmatchedLine?.(parsed.line);
 					return;
-				case "blank":
+				default:
 					return;
 			}
 		}

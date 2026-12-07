@@ -1,29 +1,37 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { BrowserWindow } from "electron";
-import { classifyForeground, parseForegroundLine } from "./focusMatch.js";
+import { classifyForeground, parseForegroundLine, type Rect } from "./focusMatch.js";
 
-// Inline PowerShell that prints the foreground window's process ID and name
-// ("<pid> <name>") once per tick on stdout. Lives as a long-running child
+// Inline PowerShell that prints the foreground window's process ID, name and
+// rectangle ("<pid> <name>	<l> <t> <r> <b>", physical pixels) once per tick
+// on stdout. Lives as a long-running child
 // so we don't pay the PowerShell-startup cost on every poll.
 const PS_SCRIPT = `
 $ErrorActionPreference = 'SilentlyContinue'
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
+public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
 public class WT {
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+    [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+    [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
 }
 "@
+[WT]::SetProcessDPIAware() | Out-Null
 while ($true) {
     $procId = [uint32]0
     $h = [WT]::GetForegroundWindow()
     [WT]::GetWindowThreadProcessId($h, [ref]$procId) | Out-Null
+    $r = New-Object RECT
+    [WT]::GetWindowRect($h, [ref]$r) | Out-Null
+    $rect = "$($r.Left) $($r.Top) $($r.Right) $($r.Bottom)"
     try {
         $p = Get-Process -Id $procId -ErrorAction Stop
-        Write-Output "$procId $($p.ProcessName)"
+        Write-Output "$procId $($p.ProcessName)\`t$rect"
     } catch {
-        Write-Output "$procId _"
+        Write-Output "$procId _\`t$rect"
     }
     [Console]::Out.Flush()
     Start-Sleep -Milliseconds 750
@@ -36,6 +44,9 @@ export function createFocusWatcher(
 	// ExileXP's own process IDs. The overlay stays visible while one of its
 	// own windows (Settings, DevTools) is in the foreground.
 	getSelfPids: () => ReadonlySet<number> = () => new Set([process.pid]),
+	// Called with the game window's rectangle (physical pixels) whenever
+	// the game is in the foreground.
+	onGameWindow?: (rect: Rect) => void,
 ) {
 	let child: ChildProcess | null = null;
 	let enabled = false;
@@ -60,7 +71,9 @@ export function createFocusWatcher(
 		const fg = parseForegroundLine(raw);
 		if (!fg) return;
 
-		const shouldShow = classifyForeground(fg, getSelfPids()) !== "other";
+		const kind = classifyForeground(fg, getSelfPids());
+		if (kind === "poe" && fg.rect) onGameWindow?.(fg.rect);
+		const shouldShow = kind !== "other";
 
 		if (shouldShow) {
 			consecutiveHideTicks = 0;

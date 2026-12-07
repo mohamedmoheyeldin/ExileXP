@@ -1405,3 +1405,141 @@ textarea:focus-visible {
 	z-index: 10;
 	font-weight: 600;
 }
+
+/* ── Run bar (character, level, timer, deaths) ────────────── */
+.runBar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 3px 12px;
+	font-size: var(--font-xs);
+	color: var(--text-muted);
+	border-bottom: 1px solid var(--border-subtle);
+	background: rgba(0, 0, 0, 0.18);
+}
+.runBar__char {
+	color: var(--text-body);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.runBar__stats {
+	display: flex;
+	gap: 10px;
+	flex-shrink: 0;
+	font-variant-numeric: tabular-nums;
+}
+.runBar__time,
+.runBar__deaths {
+	cursor: default;
+}
+.runBar__muted {
+	color: var(--text-muted);
+	opacity: 0.8;
+}
+
+/* ── Level tracker colours ────────────────────────────────── */
+.levelText--ok        { color: #8fbf7a; }
+.levelText--under     { color: #d9a74a; }
+.levelText--far-under { color: #d46a5a; }
+.levelText--over      { color: #d9a74a; }
+.levelBadge--ok        { border-color: rgba(143, 191, 122, 0.55); color: #a9d394; }
+.levelBadge--under     { border-color: rgba(217, 167, 74, 0.6);  color: #e5bb6a; }
+.levelBadge--far-under { border-color: rgba(212, 106, 90, 0.7);  color: #e08474; }
+.levelBadge--over      { border-color: rgba(217, 167, 74, 0.6);  color: #e5bb6a; }
+.zoneBadge--time {
+	color: var(--text-muted);
+	border-color: var(--border-subtle);
+	font-variant-numeric: tabular-nums;
+}
+
+/* ── Live zone card (zones without a guide) ───────────────── */
+.liveZone .zoneHeader {
+	border-left-color: var(--text-npc);
+}
+.liveZone__guideBtn {
+	background: transparent;
+	border: 1px solid var(--border-gold);
+	border-radius: var(--radius-sm);
+	color: var(--text-gold);
+	font-size: var(--font-xs);
+	padding: 2px 8px;
+	cursor: pointer;
+}
+.liveZone__guideBtn:hover {
+	background: rgba(201, 160, 98, 0.1);
+}
+.liveZone__body {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 6px;
+	padding: 10px 12px 12px;
+	font-size: var(--font-sm);
+}
+.liveZone__body p {
+	margin: 0;
+}
+.liveZone__empty {
+	color: var(--text-muted);
+}
+.liveZone__hint {
+	color: var(--text-muted);
+	font-size: var(--font-xs);
+}
+.liveZone__hint code {
+	color: var(--text-gold);
+}
+.liveZone__note {
+	width: 100%;
+	box-sizing: border-box;
+}
+.liveZone__noteText {
+	background: rgba(126, 158, 184, 0.08);
+	border: none;
+	border-left: 2px solid var(--hl-item);
+	color: var(--text-body);
+	font: inherit;
+	text-align: left;
+	white-space: pre-wrap;
+	padding: 4px 8px;
+	cursor: text;
+	width: 100%;
+}
+
+/* ── Settings: detected values and hotkeys ────────────────── */
+.detectedGrid {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 3px 10px;
+	font-size: var(--font-xs);
+	color: var(--text-body);
+	align-items: center;
+}
+.detectedGrid > span:nth-child(odd) {
+	color: var(--text-muted);
+}
+.detectedGrid > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	min-width: 0;
+}
+.hotkeyField {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.hotkeyInput {
+	width: 150px;
+	cursor: pointer;
+	text-align: center;
+}
+.hotkeyInput--bad {
+	border-color: #d46a5a;
+}
+.hotkeyError {
+	color: #e08474;
+	font-size: var(--font-xs);
+}

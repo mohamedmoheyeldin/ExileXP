@@ -11,6 +11,7 @@ type Props = {
 	settingsOpen: boolean;
 	onOpenSettings: () => void;
 	onCloseApp: () => void;
+	hideHotkey: string; // "Ctrl+Shift+H"
 };
 
 const GUIDE_URLS: Record<ProfileId, { url: string; label: string }> = {
@@ -21,7 +22,7 @@ const GUIDE_URLS: Record<ProfileId, { url: string; label: string }> = {
 	},
 };
 
-export default function OverlayHeader({ profile, activeActId, clickThrough, onToggleClickThrough, settingsOpen, onOpenSettings, onCloseApp }: Props) {
+export default function OverlayHeader({ profile, activeActId, clickThrough, onToggleClickThrough, settingsOpen, onOpenSettings, onCloseApp, hideHotkey }: Props) {
 	const guide = GUIDE_URLS[profile];
 	const actRegex = ACT_SHOP_REGEX[activeActId];
 
@@ -101,10 +102,10 @@ export default function OverlayHeader({ profile, activeActId, clickThrough, onTo
 				<button
 					className="overlayHint overlayHintBtn"
 					onClick={(e) => { e.currentTarget.blur(); window.overlay?.toggleHide(); }}
-					title="Click to hide / show overlay (same as Ctrl+Shift+H)"
+					title={`Click to hide / show overlay (same as ${hideHotkey})`}
 					data-always-interactive="true"
 				>
-					Ctrl+Shift+H(ide)
+					{hideHotkey} (hide)
 				</button>
 			</div>
 			<div className="overlayHeaderRight">
